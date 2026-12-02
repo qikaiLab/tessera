@@ -128,6 +128,7 @@
   gap: 14px;
   min-height: 252px;
   padding-top: var(--spacing-4);
+  position: relative;
 }
 
 .about-panel > .about-text {
@@ -169,7 +170,7 @@
 
 .about-tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--spacing-2);
 }
 
@@ -232,32 +233,86 @@
   user-select: text;
 }
 
-.about-support {
+.about-coin-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg-surface);
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+
+.about-coin-scrim.is-open {
+  opacity: 0.92;
+}
+
+/* The coin: it moves and grows with left/top/width/height while the inner part turns around the
+   vertical axis. The front is the tile itself, the back the reward code. */
+.about-coin {
+  position: absolute;
+  z-index: 3;
+  perspective: 900px;
+  transition: left 560ms cubic-bezier(0.3, 0.7, 0.2, 1), top 560ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 560ms cubic-bezier(0.3, 0.7, 0.2, 1), height 560ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.about-coin-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.about-coin.is-open .about-coin-inner {
+  transform: rotateY(180deg);
+}
+
+.about-coin-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.about-coin-front {
+  justify-content: center;
+}
+
+.about-coin-back {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  text-align: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-2);
+  font: inherit;
+  cursor: pointer;
+  transform: rotateY(180deg);
 }
 
 .about-reward-code {
   display: block;
   width: 176px;
   height: 176px;
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: #fff;
 }
 
 .about-support-caption {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-primary);
-}
-
-.about-support-note {
-  margin: 0;
   font-size: var(--text-xs);
   color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-coin,
+  .about-coin-inner,
+  .about-coin-scrim {
+    transition: none;
+  }
 }
 
 .about-text {

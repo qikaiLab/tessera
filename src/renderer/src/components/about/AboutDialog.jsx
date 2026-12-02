@@ -3,8 +3,8 @@ import { useApp } from '../../context/AppContext'
 import BrandMark from '../BrandMark'
 import ModalFrame from '../ModalFrame'
 import authorAvatar from '../../assets/about/author-avatar.jpg'
-import rewardCode from '../../assets/about/reward-code.png'
 import AboutIcon from './AboutIcon'
+import SupportCoin from './SupportCoin'
 import {
   ABOUT_INFO,
   ABOUT_LINKS,
@@ -17,7 +17,6 @@ import './AboutDialog.css'
 
 const TABS = [
   { id: 'author', label: '作者与链接' },
-  { id: 'support', label: '赞助' },
   { id: 'license', label: '许可与致谢' }
 ]
 
@@ -26,8 +25,7 @@ function openLink(url) {
 }
 
 // The "关于" dialog the ⓘ button in the sidebar footer opens. The app and its version stay on top;
-// the author and the links, the sponsor code, and the licence and thanks, each get a tab so nothing
-// crowds the page.
+// the author and the links, and the licence and thanks, each get a tab so nothing crowds the page.
 export default function AboutDialog({ onClose }) {
   const { showToast } = useApp()
   const [tab, setTab] = useState('author')
@@ -124,6 +122,7 @@ export default function AboutDialog({ onClose }) {
                 {link.label}
               </button>
             ))}
+            <SupportCoin />
           </div>
 
           <div className="about-contact">
@@ -143,14 +142,6 @@ export default function AboutDialog({ onClose }) {
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {tab === 'support' && (
-        <div className="about-panel about-support" role="tabpanel" id="about-panel-support" aria-labelledby="about-tab-support">
-          <img className="about-reward-code" src={rewardCode} alt="微信赞赏码" width="176" height="176" draggable="false" />
-          <p className="about-support-caption">微信扫一扫，给作者赞赏</p>
-          <p className="about-support-note">完全自愿。Tessera 的所有功能都不受影响，感谢你的支持。</p>
         </div>
       )}
 

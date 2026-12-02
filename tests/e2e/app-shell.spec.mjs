@@ -169,7 +169,7 @@ test('the about button opens a tabbed dialog with the version, author, links and
     await expect(dialog).toBeVisible()
     await expect(dialog.locator('.about-version')).toHaveText(/^v\d+\.\d+\.\d+$/)
 
-    // The first tab: the author with the avatar, the three link tiles and the group number.
+    // The first tab: the author with the avatar, the four link tiles and the group number.
     await expect(dialog.getByRole('tab', { name: '作者与链接' })).toHaveAttribute('aria-selected', 'true')
     await expect(dialog.locator('.about-author-name')).toHaveText('7k')
     // The AI assistants it is built with are named under the author, each a link to its maker.
@@ -179,23 +179,29 @@ test('the about button opens a tabbed dialog with the version, author, links and
     await expect.poll(() => dialog.locator('.about-avatar').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
     await expect(dialog).toContainText('1132171117')
     // The repository and the issue page are tiles whose address is their tooltip.
-    await expect(dialog.locator('.about-tile')).toHaveCount(3)
+    await expect(dialog.locator('.about-tile')).toHaveCount(4)
     await expect(dialog.locator('.about-tile[title*="qikaiLab"]')).toHaveCount(2)
 
-    // The sponsor tab shows the WeChat reward code, bundled with the app.
-    await dialog.getByRole('tab', { name: '赞助' }).click()
-    await expect(dialog.locator('.about-tile')).toHaveCount(0)
+    // "支持一下" turns over like a coin to the WeChat reward code (bundled with the app); Esc turns
+    // it back first and leaves the dialog open.
+    await dialog.getByRole('button', { name: '支持一下' }).click()
+    await expect(dialog.locator('.about-coin.is-open')).toHaveCount(1)
     await expect.poll(() => dialog.locator('.about-reward-code').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await window.keyboard.press('Escape')
+    await expect(dialog.locator('.about-coin')).toHaveCount(0)
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: '支持一下' }).click()
+    await expect(dialog.locator('.about-coin.is-open')).toHaveCount(1)
+    await dialog.locator('.about-coin-back').click()
+    await expect(dialog.locator('.about-coin')).toHaveCount(0)
 
-    // The last tab holds the licence and the thanks; arrow keys move between the tabs.
+    // The second tab holds the licence and the thanks; arrow keys move between the tabs.
     await dialog.getByRole('tab', { name: '许可与致谢' }).click()
     await expect(dialog.locator('.about-tile')).toHaveCount(0)
     await expect(dialog.locator('.about-third-party li').first()).toBeVisible()
     await window.keyboard.press('ArrowLeft')
-    await expect(dialog.getByRole('tab', { name: '赞助' })).toHaveAttribute('aria-selected', 'true')
-    await window.keyboard.press('ArrowLeft')
     await expect(dialog.getByRole('tab', { name: '作者与链接' })).toHaveAttribute('aria-selected', 'true')
-    await expect(dialog.locator('.about-tile')).toHaveCount(3)
+    await expect(dialog.locator('.about-tile')).toHaveCount(4)
 
     // Esc closes it and the keyboard goes back to the page.
     await window.keyboard.press('Escape')
