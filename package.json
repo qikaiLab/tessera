@@ -1,6 +1,6 @@
 {
   "name": "tessera",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Tessera - A self-tracking desktop application",
   "main": "out/main/index.js",
   "author": "qikaiLab",
@@ -29,7 +29,8 @@
     "npm": ">=10"
   },
   "overrides": {
-    "brace-expansion": "$brace-expansion"
+    "brace-expansion": "$brace-expansion",
+    "tar": "^8.0.5"
   },
   "devDependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -65,7 +66,7 @@
     "jszip": "^3.10.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^2.15.0",
     "vite": "^7.3.7",
     "vitest": "^4.1.10"
