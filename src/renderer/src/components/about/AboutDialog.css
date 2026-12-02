@@ -2,6 +2,8 @@
   width: 440px;
   max-height: min(86vh, 720px);
   overflow-y: auto;
+  /* The coin turning over briefly reaches past the box in 3D: that must never show a scrollbar. */
+  overflow-x: hidden;
 }
 
 .about-head {
