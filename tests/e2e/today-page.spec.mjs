@@ -65,3 +65,34 @@ test('collapses and expands a record card without losing content', async ({ sand
     await app.close()
   }
 })
+
+test('closes the date jump box on an outside click or Escape without jumping', async ({ sandbox }) => {
+  const { app, window, problems } = await openToday(sandbox)
+  try {
+    const date = window.locator('.today-date')
+    const form = window.locator('.date-jump-form')
+    const before = await date.innerText()
+
+    await date.click()
+    await expect(form).toBeVisible()
+    await window.locator('.today-content').click({ position: { x: 20, y: 20 } })
+    await expect(form).not.toBeVisible()
+
+    // Escape works even when the focus has left the date field.
+    await date.click()
+    await expect(form).toBeVisible()
+    await window.locator('.date-jump-form button').focus()
+    await window.keyboard.press('Escape')
+    await expect(form).not.toBeVisible()
+
+    // Clicking the date again still toggles it, and nothing navigated.
+    await date.click()
+    await expect(form).toBeVisible()
+    await date.click()
+    await expect(form).not.toBeVisible()
+    expect(await date.innerText()).toBe(before)
+    expect(problems).toEqual([])
+  } finally {
+    await app.close()
+  }
+})

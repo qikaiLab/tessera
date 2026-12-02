@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { addDays, format, isToday, isValid, parseISO, subDays } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
 import SaveStatusBadge from '../../components/SaveStatusBadge'
@@ -23,14 +23,37 @@ export default function TodayHeader({
 }) {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [jumpInput, setJumpInput] = useState('')
+  const dateGroupRef = useRef(null)
+
+  const closeDatePicker = useCallback(() => {
+    setShowDatePicker(false)
+    setJumpInput('')
+  }, [])
+
+  // The jump box closes on a press anywhere outside it (or on the date that opens it) and on
+  // Escape, wherever the focus is: nobody should have to pick a date just to dismiss it.
+  useEffect(() => {
+    if (!showDatePicker) return undefined
+    const handlePointerDown = (event) => {
+      if (!dateGroupRef.current?.contains(event.target)) closeDatePicker()
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeDatePicker()
+    }
+    document.addEventListener('pointerdown', handlePointerDown, true)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [showDatePicker, closeDatePicker])
 
   const handleJump = (event) => {
     event.preventDefault()
     const parsed = parseISO(jumpInput)
     if (isValid(parsed)) {
       onGo(parsed)
-      setShowDatePicker(false)
-      setJumpInput('')
+      closeDatePicker()
     }
   }
 
@@ -40,7 +63,7 @@ export default function TodayHeader({
         <button className="btn btn-ghost btn-icon" onClick={() => onGo(subDays(selectedDate, 1))} title="前一天">
           ←
         </button>
-        <div className="today-date-group">
+        <div className="today-date-group" ref={dateGroupRef}>
           <div
             className="today-date"
             role="button"
@@ -67,7 +90,6 @@ export default function TodayHeader({
                 value={jumpInput}
                 onChange={e => setJumpInput(e.target.value)}
                 autoFocus
-                onKeyDown={e => e.key === 'Escape' && setShowDatePicker(false)}
               />
               <button type="submit" className="btn btn-primary btn-sm">跳转</button>
             </form>
