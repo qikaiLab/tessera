@@ -7,7 +7,7 @@
 **一款本地优先的 Windows 个人记录软件**<br>
 写日记、记数字、回看历史、画趋势图——数据只存在你自己的电脑上。
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/qikaiLab/tessera/releases)
+[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/qikaiLab/tessera/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey.svg)](#-下载与安装)
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/qikaiLab/tessera?include_prereleases)](https://github.com/qikaiLab/tessera/releases)
@@ -174,6 +174,12 @@ Get-FileHash .\Tessera-Setup-*.exe -Algorithm SHA256
 ## 📝 最近更新
 
 完整的版本历史见 **[CHANGELOG.md](CHANGELOG.md)**，每个版本的安装包见 [Releases](https://github.com/qikaiLab/tessera/releases)。
+
+### v1.1.1 *(2026-12-02)*
+
+- 「关于」里新增「Q群讨论」，「爱发电」换成「支持一下」：点一下卡片像硬币一样翻面，背面是二维码（群号可一键复制）。
+- 文本板块标题栏右键新增「复制全文」；复制到别处不再多出空行，表格粘到表格软件里自动分列，从别处粘贴纯文本也不再多出空段落。
+- 时间线的搜索、筛选、排序、视图和滚动位置，切到别的页面再回来后不再重置；记录页的日期跳转小框点框外或按 Esc 即可关闭。
 
 ### v1.1.0 *(2026-11-22)*
 
