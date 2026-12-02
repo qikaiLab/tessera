@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 /**
  * Renders a long list in batches: the first `pageSize` items immediately, then another
@@ -26,7 +26,11 @@ export function useIncrementalList(items, pageSize, resetKey) {
     return () => observer.disconnect()
   }, [sentinel, resetKey, hasMore, pageSize])
 
+  // Makes sure at least `target` items are rendered (to bring back a scroll position).
+  const ensureCount = useCallback((target) => setCount(current => Math.max(current, target)), [])
+
   return {
+    ensureCount,
     visible: items.slice(0, count),
     hasMore,
     remaining: Math.max(0, items.length - count),

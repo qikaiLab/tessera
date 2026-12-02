@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { parseISO } from 'date-fns'
 import { useApp } from '../../context/AppContext'
@@ -12,6 +12,7 @@ import TimelineCard from './TimelineCard'
 import TimelineToolbar from './TimelineToolbar'
 import { useTimelineData } from './useTimelineData'
 import { useTimelineFilters } from './useTimelineFilters'
+import { readTimelineMemory, rememberTimeline } from './timelineMemory'
 import { useTimelineManage } from './useTimelineManage'
 import './Timeline.css'
 
@@ -56,7 +57,13 @@ export default function Timeline() {
   const navigate = useNavigate()
   const revealCard = useScrollReveal()
   const { sections, datesWithData, setSelectedDate, favorites, toggleFavorite } = useApp()
-  const [viewMode, setViewMode] = useState('list')
+  const [viewMode, setViewMode] = useState(() => readTimelineMemory().viewMode)
+  const listRef = useRef(null)
+  // Where the list was scrolled to when the page was left, until it has been brought back.
+  const [restore, setRestore] = useState(() => {
+    const { scrollTop, visibleCount } = readTimelineMemory()
+    return scrollTop > 0 ? { top: scrollTop, count: visibleCount, ready: false } : null
+  })
   const [easterEggSearch, setEasterEggSearch] = useState('')
   const { loadedDates, loading, setLoading } = useTimelineData()
   const filterState = useTimelineFilters()
@@ -72,8 +79,47 @@ export default function Timeline() {
   const listSignature = `${cards.length}:${cards[0]?.dateStr ?? ''}:${cards[cards.length - 1]?.dateStr ?? ''}`
   const cardList = useIncrementalList(cards, TIMELINE_PAGE_SIZE, listSignature)
 
+  // A section deleted while the page was away must not keep filtering the list.
+  const { filterSections, setFilterSections } = filterState
+  useEffect(() => {
+    if (sections.length === 0 || filterSections.length === 0) return
+    const known = new Set(sections.map(section => section.id))
+    if (filterSections.every(id => known.has(id))) return
+    setFilterSections(filterSections.filter(id => known.has(id)))
+  }, [sections, filterSections, setFilterSections])
+
+  // Bring the scroll position back once the days have loaded: render as many cards as were on
+  // screen before, then scroll.
+  const { ensureCount } = cardList
+  useEffect(() => {
+    if (!restore || restore.ready || loading) return
+    if (cards.length === 0) {
+      setRestore(null)
+      return
+    }
+    ensureCount(restore.count)
+    setRestore(current => (current ? { ...current, ready: true } : current))
+  }, [restore, loading, cards.length, ensureCount])
+
+  useLayoutEffect(() => {
+    if (!restore?.ready || !listRef.current) return
+    if (cardList.visible.length < Math.min(restore.count, cards.length)) return
+    listRef.current.scrollTop = restore.top
+    setRestore(null)
+  }, [restore, cardList.visible.length, cards.length])
+
+  const settled = !restore && !loading
+  useEffect(() => {
+    if (settled) rememberTimeline({ visibleCount: cardList.visible.length })
+  }, [settled, cardList.visible.length])
+
+  const handleScroll = (event) => {
+    if (settled) rememberTimeline({ scrollTop: event.currentTarget.scrollTop })
+  }
+
   const switchView = (mode) => {
     setViewMode(mode)
+    rememberTimeline({ viewMode: mode })
     manage.leaveManageMode()
   }
 
@@ -168,7 +214,7 @@ export default function Timeline() {
         <ManageBar manage={manage} cardCount={cards.length} onDelete={manage.deleteSelected} />
       )}
 
-      <div className="timeline-list">{renderList()}</div>
+      <div className="timeline-list" ref={listRef} onScroll={handleScroll}>{renderList()}</div>
     </div>
   )
 }

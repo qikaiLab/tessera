@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { readTimelineMemory, rememberTimeline } from './timelineMemory'
 
 /**
  * The timeline's filters: text search, sections (empty = all), a date range, favourites only,
- * and the sort direction.
+ * and the sort direction. They survive leaving the page (see timelineMemory.js).
  */
 export function useTimelineFilters() {
-  const [query, setQuery] = useState('')
-  const [filterSections, setFilterSections] = useState([])
-  const [sortDesc, setSortDesc] = useState(true)
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [query, setQuery] = useState(() => readTimelineMemory().query)
+  const [filterSections, setFilterSections] = useState(() => readTimelineMemory().filterSections)
+  const [sortDesc, setSortDesc] = useState(() => readTimelineMemory().sortDesc)
+  const [dateFrom, setDateFrom] = useState(() => readTimelineMemory().dateFrom)
+  const [dateTo, setDateTo] = useState(() => readTimelineMemory().dateTo)
+  const [onlyFavorites, setOnlyFavorites] = useState(() => readTimelineMemory().onlyFavorites)
+
+  useEffect(() => {
+    rememberTimeline({ query, filterSections, sortDesc, dateFrom, dateTo, onlyFavorites })
+  }, [query, filterSections, sortDesc, dateFrom, dateTo, onlyFavorites])
 
   const hasActiveFilter = Boolean(query || filterSections.length > 0 || dateFrom || dateTo || onlyFavorites)
 
