@@ -96,3 +96,34 @@ test('closes the date jump box on an outside click or Escape without jumping', a
     await app.close()
   }
 })
+
+test('copies the whole text of a section from the right-click menu on its header', async ({ sandbox }) => {
+  const { app, window, problems } = await openToday(sandbox)
+  try {
+    const header = window.locator('.section-card-header').first()
+    const copyAll = window.getByRole('menuitem', { name: '复制全文' })
+
+    // An empty section has nothing to copy.
+    await header.click({ button: 'right' })
+    await expect(copyAll).toBeDisabled()
+    await window.keyboard.press('Escape')
+
+    // Nothing is selected, yet the whole text is copied, one line break between paragraphs.
+    await window.locator('.sections-grid .ProseMirror').first().click()
+    await window.keyboard.type('第一段')
+    await window.keyboard.press('Enter')
+    await window.keyboard.type('第二段')
+    await header.click({ button: 'right' })
+    await expect(copyAll).toBeEnabled()
+    await copyAll.click()
+    await expect.poll(() => app.evaluate(({ clipboard }) => clipboard.readText())).toBe('第一段\n第二段')
+    await expect(window.getByText('已复制全文')).toBeVisible()
+
+    // The menu on the text itself keeps its editing items only.
+    await window.locator('.sections-grid .ProseMirror').first().click({ button: 'right' })
+    await expect(window.getByRole('menuitem', { name: '复制全文' })).toHaveCount(0)
+    expect(problems).toEqual([])
+  } finally {
+    await app.close()
+  }
+})

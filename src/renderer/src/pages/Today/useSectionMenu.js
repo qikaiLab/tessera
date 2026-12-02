@@ -5,6 +5,7 @@ import { hasStoredValue, isEntryEmpty } from '../../utils/dayEntries'
 import { buildFavoriteLookup, favoriteKey } from '../../utils/favorites'
 import { separator, showContextMenu, useContextMenuCommand } from '../../utils/contextMenu'
 import { isEditableMenuTarget } from '../../utils/editableText'
+import { richTextToPlainText } from '../../utils/richText'
 
 /**
  * Favourites and the right-click menu of a record card. Right-clicking text or an input keeps
@@ -38,8 +39,11 @@ export function useSectionMenu({ dateStr, sections, getEntry, clearSection }) {
     const clearLabel = section.resident
       ? '清空'
       : (hasContent ? '清空并关闭板块' : '关闭板块')
+    const isText = section.type !== 'number'
     showContextMenu(event, [
       { id: 'favorite', label: isFavorite(section) ? '取消收藏' : '收藏' },
+      // The whole text of the section, whatever is selected: numbers have their own copy item.
+      { id: 'copy-all', label: '复制全文', visible: isText, enabled: hasContent },
       separator,
       { id: 'clear', label: clearLabel, tone: 'danger' },
       separator,
@@ -55,12 +59,17 @@ export function useSectionMenu({ dateStr, sections, getEntry, clearSection }) {
     if (id === 'favorite') {
       const target = sections.find(item => item.id === context.sectionId)
       if (target) toggleSectionFavorite(target)
+    } else if (id === 'copy-all') {
+      const text = richTextToPlainText(getEntry(context.sectionId)?.value)
+      if (!text) return
+      window.api?.clipboard?.writeText?.(text)
+      showToast('已复制全文', 'success', 1200)
     } else if (id === 'clear') {
       clearSection(context.sectionId)
     } else if (id === 'edit-settings') {
       navigate('/settings')
     }
-  }, [clearSection, toggleSectionFavorite, navigate, sections]))
+  }, [clearSection, getEntry, navigate, sections, showToast, toggleSectionFavorite]))
 
   return { isFavorite, toggleSectionFavorite, openSectionMenu }
 }
