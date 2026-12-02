@@ -31,11 +31,12 @@ describe('about dialog content', () => {
     expect(new Set(ABOUT_LINKS.map(link => link.id)).size).toBe(ABOUT_LINKS.length)
   })
 
-  it('shows the group number, the homepage and the support page the author gave', () => {
+  it('shows the group number and the homepage the author gave, and no payment link', () => {
     expect(ABOUT_INFO.authorName).toBe('7k')
     expect(ABOUT_INFO.qqGroup).toBe('1132171117')
     expect(ABOUT_LINKS.find(link => link.id === 'homepage').url).toBe('https://qikailab.github.io')
-    expect(ABOUT_LINKS.find(link => link.id === 'support').url).toBe('https://ifdian.net/a/7klab')
+    expect(ABOUT_LINKS.find(link => link.id === 'support')).toBeUndefined()
+    expect(ABOUT_INFO.support).toBeUndefined()
   })
 
   it('names the AI assistants that build the app with the author', () => {

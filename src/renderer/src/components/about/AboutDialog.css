@@ -169,7 +169,7 @@
 
 .about-tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--spacing-2);
 }
 
@@ -230,6 +230,34 @@
   font-size: var(--text-sm);
   color: var(--text-primary);
   user-select: text;
+}
+
+.about-support {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.about-reward-code {
+  display: block;
+  width: 176px;
+  height: 176px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.about-support-caption {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.about-support-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .about-text {

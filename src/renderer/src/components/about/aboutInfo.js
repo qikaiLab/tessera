@@ -10,7 +10,6 @@ export const ABOUT_INFO = Object.freeze({
   email: '',
   qqGroup: '1132171117',
   homepage: 'https://qikailab.github.io',
-  support: 'https://ifdian.net/a/7klab',
   repository: 'https://github.com/qikaiLab/tessera',
   license: 'PolyForm Noncommercial 1.0.0',
   licenseUrl: 'https://polyformproject.org/licenses/noncommercial/1.0.0'
@@ -20,8 +19,7 @@ export const ABOUT_INFO = Object.freeze({
 export const ABOUT_LINKS = Object.freeze([
   { id: 'homepage', label: '作者主页', icon: 'home', url: ABOUT_INFO.homepage },
   { id: 'repository', label: 'GitHub', icon: 'repository', url: ABOUT_INFO.repository },
-  { id: 'issues', label: '反馈问题', icon: 'feedback', url: `${ABOUT_INFO.repository}/issues` },
-  { id: 'support', label: '爱发电', icon: 'support', url: ABOUT_INFO.support }
+  { id: 'issues', label: '反馈问题', icon: 'feedback', url: `${ABOUT_INFO.repository}/issues` }
 ])
 
 // The AI assistants the author builds Tessera with. Names and a link only, no logos; the maker
