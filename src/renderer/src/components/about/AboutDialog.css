@@ -1,5 +1,5 @@
 .about-modal {
-  width: 440px;
+  width: 420px;
   max-height: min(86vh, 720px);
   overflow-y: auto;
   /* The coin turning over briefly reaches past the box in 3D: that must never show a scrollbar. */
@@ -172,7 +172,7 @@
 
 .about-tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--spacing-2);
 }
 
@@ -180,8 +180,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
   gap: 6px;
-  padding: 14px 4px;
+  padding: 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: var(--bg-surface-2);
@@ -293,6 +295,7 @@
   background: var(--bg-surface-2);
   font: inherit;
   cursor: pointer;
+  outline: none;
   transform: rotateY(180deg);
 }
 
@@ -302,6 +305,24 @@
   height: 176px;
   border-radius: var(--radius-md);
   background: #fff;
+}
+
+.about-group-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.about-group-copy:hover {
+  background: var(--bg-hover);
 }
 
 .about-support-caption {
@@ -368,10 +389,6 @@
 }
 
 @media (max-width: 520px) {
-  .about-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .about-third-party {
     grid-template-columns: 1fr;
   }

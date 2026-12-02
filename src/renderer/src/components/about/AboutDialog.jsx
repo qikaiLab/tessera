@@ -4,7 +4,9 @@ import BrandMark from '../BrandMark'
 import ModalFrame from '../ModalFrame'
 import authorAvatar from '../../assets/about/author-avatar.jpg'
 import AboutIcon from './AboutIcon'
-import SupportCoin from './SupportCoin'
+import CoinTile from './CoinTile'
+import rewardCode from '../../assets/about/reward-code.png'
+import qqGroupCode from '../../assets/about/qq-group-code.png'
 import {
   ABOUT_INFO,
   ABOUT_LINKS,
@@ -122,7 +124,15 @@ export default function AboutDialog({ onClose }) {
                 {link.label}
               </button>
             ))}
-            <SupportCoin />
+            <CoinTile icon="support" label="支持一下" image={rewardCode} imageAlt="微信赞赏码">
+              <span className="about-support-caption">微信扫一扫，给作者赞赏</span>
+            </CoinTile>
+            <CoinTile icon="group" label="Q群讨论" image={qqGroupCode} imageAlt="QQ 群二维码" cardHeight={244}>
+              <button type="button" className="about-group-copy" onClick={() => copy(ABOUT_INFO.qqGroup, '群号已复制')} title="复制群号">
+                群号 {ABOUT_INFO.qqGroup}
+                <AboutIcon name="copy" size={14} />
+              </button>
+            </CoinTile>
           </div>
 
           <div className="about-contact">

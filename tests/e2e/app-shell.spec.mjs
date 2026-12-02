@@ -179,7 +179,7 @@ test('the about button opens a tabbed dialog with the version, author, links and
     await expect.poll(() => dialog.locator('.about-avatar').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
     await expect(dialog).toContainText('1132171117')
     // The repository and the issue page are tiles whose address is their tooltip.
-    await expect(dialog.locator('.about-tile')).toHaveCount(4)
+    await expect(dialog.locator('.about-tile')).toHaveCount(5)
     await expect(dialog.locator('.about-tile[title*="qikaiLab"]')).toHaveCount(2)
 
     // "支持一下" turns over like a coin to the WeChat reward code (bundled with the app); Esc turns
@@ -195,13 +195,31 @@ test('the about button opens a tabbed dialog with the version, author, links and
     await dialog.locator('.about-coin-back').click()
     await expect(dialog.locator('.about-coin')).toHaveCount(0)
 
+    // "Q群讨论" turns over to the group's code with the number under it; copying the number keeps
+    // the coin open, a click elsewhere on the card turns it back.
+    await dialog.getByRole('button', { name: 'Q群讨论' }).click()
+    await expect(dialog.locator('.about-coin.is-open')).toHaveCount(1)
+    await expect.poll(() => dialog.locator('.about-reward-code').evaluate(img => img.naturalWidth)).toBeGreaterThan(0)
+    await dialog.locator('.about-group-copy').click()
+    await expect(dialog.locator('.about-coin.is-open')).toHaveCount(1)
+    await dialog.locator('.about-reward-code').click()
+    await expect(dialog.locator('.about-coin')).toHaveCount(0)
+
+    // The five tiles are squares filling one row.
+    const boxes = await dialog.locator('.about-tile').evaluateAll(tiles => tiles.map(tile => {
+      const { width, height, top } = tile.getBoundingClientRect()
+      return { width, height, top }
+    }))
+    expect(new Set(boxes.map(box => Math.round(box.top))).size).toBe(1)
+    for (const box of boxes) expect(Math.abs(box.width - box.height)).toBeLessThan(1.5)
+
     // The second tab holds the licence and the thanks; arrow keys move between the tabs.
     await dialog.getByRole('tab', { name: '许可与致谢' }).click()
     await expect(dialog.locator('.about-tile')).toHaveCount(0)
     await expect(dialog.locator('.about-third-party li').first()).toBeVisible()
     await window.keyboard.press('ArrowLeft')
     await expect(dialog.getByRole('tab', { name: '作者与链接' })).toHaveAttribute('aria-selected', 'true')
-    await expect(dialog.locator('.about-tile')).toHaveCount(4)
+    await expect(dialog.locator('.about-tile')).toHaveCount(5)
 
     // Esc closes it and the keyboard goes back to the page.
     await window.keyboard.press('Escape')
