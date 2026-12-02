@@ -116,6 +116,46 @@ export function richTextToPlainText(value) {
   return parts.join('').replace(/\n{2,}/g, '\n').trim()
 }
 
+const TEXT_BLOCK_TYPES = new Set(['paragraph', 'heading', 'codeBlock'])
+const TABLE_CELL_TYPES = new Set(['tableCell', 'tableHeader'])
+
+// A document (or any part of one, such as a copied selection) as the text other programs get on
+// copy: one line per paragraph, heading, list item and soft line break, with no blank line added
+// between blocks. A paragraph left empty on purpose stays as an empty line, and the cells of a table
+// row are separated by a tab, so a table pastes into a spreadsheet as columns.
+export function richTextToClipboardText(value) {
+  const lines = []
+  let current = ''
+  let row = null
+  let cell = null
+  const emit = (text) => {
+    if (cell) cell.push(text)
+    else lines.push(text)
+  }
+  walkNodes(parseRichText(value), {
+    enter: (node) => {
+      if (node.type === 'text') current += textOf(node)
+      else if (node.type === 'hardBreak') current += '\n'
+      else if (TEXT_BLOCK_TYPES.has(node.type)) current = ''
+      else if (node.type === 'tableRow') row = []
+      else if (TABLE_CELL_TYPES.has(node.type)) cell = []
+    },
+    exit: (node) => {
+      if (TEXT_BLOCK_TYPES.has(node.type)) {
+        emit(current)
+        current = ''
+      } else if (TABLE_CELL_TYPES.has(node.type)) {
+        row?.push((cell ?? []).join(' '))
+        cell = null
+      } else if (node.type === 'tableRow') {
+        lines.push((row ?? []).join('\t'))
+        row = null
+      }
+    }
+  })
+  return lines.join('\n').replace(/\n+$/, '')
+}
+
 const SAFE_LINK = /^(https?:|mailto:|tel:)/i
 
 // Web, mail and phone addresses, and links to a file or folder on this computer.

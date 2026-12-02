@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getSchema } from '@tiptap/core'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { buildContentExtensions } from '../src/renderer/src/components/TiptapEditor/contentExtensions.js'
-import { plainTextTransaction } from '../src/renderer/src/components/TiptapEditor/editorHelpers.js'
+import { plainTextSlice, plainTextTransaction } from '../src/renderer/src/components/TiptapEditor/editorHelpers.js'
 
 // The right-click "paste" must behave like Ctrl+V: this runs the real schema through the real
 // transaction, with the caret at a chosen offset of the first textblock.
@@ -67,5 +67,29 @@ describe('pasting plain text from the menu', () => {
   it('pastes nothing for an empty clipboard, so a selection is not deleted', () => {
     expect(paste({ type: 'doc', content: [paragraph('ABCD')] }, 1, '', 3)).toBeNull()
     expect(paste({ type: 'doc', content: [paragraph('ABCD')] }, 1, '\r\n', 3)).toBeNull()
+  })
+})
+
+describe('pasting plain text with Ctrl+V', () => {
+  const doc = schema.nodeFromJSON({ type: 'doc', content: [paragraph('AB')] })
+  const slice = (value, $context = doc.resolve(1)) => plainTextSlice(schema, $context, value)
+  const lines = (result) => result.content.content.map(node => node.textContent)
+
+  it('adds no empty paragraph for a line break at the very end', () => {
+    expect(lines(slice('一行\n'))).toEqual(['一行'])
+    expect(lines(slice('甲\r\n乙\r\n'))).toEqual(['甲', '乙'])
+  })
+
+  it('keeps a blank line between pasted lines as an empty paragraph', () => {
+    expect(lines(slice('甲\n\n乙'))).toEqual(['甲', '', '乙'])
+  })
+
+  it('leaves text that is only line breaks to the editor', () => {
+    expect(slice('\r\n')).toBeNull()
+  })
+
+  it('keeps the lines inside a code block', () => {
+    const code = schema.nodeFromJSON({ type: 'doc', content: [{ type: 'codeBlock', content: [text('x')] }] })
+    expect(slice('a\r\nb', code.resolve(1)).content.firstChild.text).toBe('a\nb')
   })
 })

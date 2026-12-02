@@ -9,7 +9,9 @@ import {
   formatCssWidth,
   isTaskCheckbox,
   openLinkHref,
-  selectTaskItemUnderPointer
+  plainTextSlice,
+  selectTaskItemUnderPointer,
+  sliceToClipboardText
 } from './editorHelpers'
 import { useEditorContextMenu } from './useEditorContextMenu'
 import { useFullscreenEditor } from './useFullscreenEditor'
@@ -92,6 +94,10 @@ const TiptapEditor = forwardRef(function TiptapEditor(
         class: 'tiptap-content selectable',
         spellcheck: 'false',
       },
+      // Copying gives other programs one line per paragraph, not a blank line between them, and
+      // pasting plain text goes through the same rules as the menu's paste.
+      clipboardTextSerializer: (slice) => sliceToClipboardText(slice),
+      clipboardTextParser: (text, $context, _plain, view) => plainTextSlice(view.state.schema, $context, text),
       handleKeyDown: (view, event) => {
         if (isFullscreenEditorShortcut(event) && onToggleFullScreenRef.current) {
           event.preventDefault()

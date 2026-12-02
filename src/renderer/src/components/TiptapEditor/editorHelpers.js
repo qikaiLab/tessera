@@ -1,5 +1,6 @@
 import { Fragment, Slice } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
+import { richTextToClipboardText } from '../../utils/richText'
 import { fileUrlToLocalPath, isLocalFileHref, localPathLabel, localPathToFileUrl } from '../../utils/localFileLinks'
 
 /** The link target to open for a clicked href, or null when it is not an openable web / mail / phone link. */
@@ -109,7 +110,13 @@ export function canRunEditorCommand(editor, command) {
 export function getSelectedEditorText(editor) {
   const selection = editor?.state?.selection
   if (!editor || !selection || selection.empty) return ''
-  return editor.state.doc.textBetween(selection.from, selection.to, '\n\n')
+  return sliceToClipboardText(selection.content())
+}
+
+// The plain text a copied slice puts on the clipboard (Ctrl+C, Ctrl+X, the menu's copy): the
+// same rules as copying a whole section, so every way of copying gives the same lines.
+export function sliceToClipboardText(slice) {
+  return richTextToClipboardText({ type: 'doc', content: slice?.content?.toJSON?.() ?? [] })
 }
 
 // Pasted text as paragraphs, one per line (Windows clipboards use CRLF): raw line breaks must not
@@ -137,6 +144,19 @@ export function plainTextTransaction(state, text) {
   }
   const nodes = paragraphs.map(paragraph => schema.nodeFromJSON(paragraph))
   return state.tr.replaceSelection(new Slice(Fragment.from(nodes), 1, 1)).scrollIntoView()
+}
+
+// The same paste as a slice, for the editor's Ctrl+V of plain text, so that it and the menu's paste
+// agree: a line break at the very end adds no empty paragraph, and a blank line stays a blank
+// paragraph. Null (the editor's own handling) when there is nothing but line breaks.
+export function plainTextSlice(schema, $context, text) {
+  const paragraphs = plainTextToParagraphs(text)
+  if (paragraphs.length === 1 && !paragraphs[0].content) return null
+  if ($context?.parent?.type?.spec?.code) {
+    return new Slice(Fragment.from(schema.text(String(text).replace(/\r\n?/g, '\n'))), 0, 0)
+  }
+  const nodes = paragraphs.map(paragraph => schema.nodeFromJSON(paragraph))
+  return new Slice(Fragment.from(nodes), 1, 1)
 }
 
 export function insertPlainText(editor, text) {

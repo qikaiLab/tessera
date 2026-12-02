@@ -5,7 +5,7 @@ import { hasStoredValue, isEntryEmpty } from '../../utils/dayEntries'
 import { buildFavoriteLookup, favoriteKey } from '../../utils/favorites'
 import { separator, showContextMenu, useContextMenuCommand } from '../../utils/contextMenu'
 import { isEditableMenuTarget } from '../../utils/editableText'
-import { richTextToPlainText } from '../../utils/richText'
+import { richTextToClipboardText } from '../../utils/richText'
 
 /**
  * Favourites and the right-click menu of a record card. Right-clicking text or an input keeps
@@ -60,7 +60,7 @@ export function useSectionMenu({ dateStr, sections, getEntry, clearSection }) {
       const target = sections.find(item => item.id === context.sectionId)
       if (target) toggleSectionFavorite(target)
     } else if (id === 'copy-all') {
-      const text = richTextToPlainText(getEntry(context.sectionId)?.value)
+      const text = richTextToClipboardText(getEntry(context.sectionId)?.value)
       if (!text) return
       window.api?.clipboard?.writeText?.(text)
       showToast('已复制全文', 'success', 1200)
