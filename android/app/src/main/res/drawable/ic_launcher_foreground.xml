@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+    <!-- Tessera 5-tile mosaic T mark (centered inside Android adaptive safe zone) -->
+    <group
+        android:scaleX="0.74"
+        android:scaleY="0.74"
+        android:translateX="33.28"
+        android:translateY="33.28">
+        <!-- Top-left tile (#2F6B5E) -->
+        <path
+            android:fillColor="#2F6B5E"
+            android:pathData="M63,58 L89,58 Q98,58 98,67 L98,93 Q98,102 89,102 L63,102 Q54,102 54,93 L54,67 Q54,58 63,58 Z" />
+        <!-- Top-center tile (#4E9484) -->
+        <path
+            android:fillColor="#4E9484"
+            android:pathData="M115,58 L141,58 Q150,58 150,67 L150,93 Q150,102 141,102 L115,102 Q106,102 106,93 L106,67 Q106,58 115,58 Z" />
+        <!-- Top-right tile (#1F4A41) -->
+        <path
+            android:fillColor="#1F4A41"
+            android:pathData="M167,58 L193,58 Q202,58 202,67 L202,93 Q202,102 193,102 L167,102 Q158,102 158,93 L158,67 Q158,58 167,58 Z" />
+        <!-- Middle tile (#3A7A6A) -->
+        <path
+            android:fillColor="#3A7A6A"
+            android:pathData="M115,110 L141,110 Q150,110 150,119 L150,145 Q150,154 141,154 L115,154 Q106,154 106,145 L106,119 Q106,110 115,110 Z" />
+        <!-- Bottom terracotta accent tile (#D9774A) -->
+        <group
+            android:pivotX="128"
+            android:pivotY="184"
+            android:rotation="4">
+            <path
+                android:fillColor="#D9774A"
+                android:pathData="M115,162 L141,162 Q150,162 150,171 L150,197 Q150,206 141,206 L115,206 Q106,206 106,197 L106,171 Q106,162 115,162 Z" />
+        </group>
+    </group>
+</vector>
