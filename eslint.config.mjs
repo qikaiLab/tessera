@@ -11,7 +11,9 @@ export default [
       'out/**',
       'release/**',
       'src/renderer/out/**',
-      'coverage/**'
+      'coverage/**',
+      'android/**',
+      'sync-server/data/**'
     ]
   },
   {
@@ -31,7 +33,7 @@ export default [
     }
   },
   {
-    files: ['src/main/**/*.js'],
+    files: ['src/main/**/*.js', 'sync-server/**/*.{js,mjs}'],
     languageOptions: {
       sourceType: 'module',
       globals: globals.node

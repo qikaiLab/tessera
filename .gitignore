@@ -38,7 +38,7 @@ test-results/
 !.env.example
 
 # Privacy / Data records
-data/
+/data/
 userData/
 *.db
 *.sqlite
@@ -56,3 +56,19 @@ desktop.ini
 
 # Project specific notes
 txt_docs/
+
+# Sync server runtime files
+sync-server/data/
+sync-server/Caddyfile
+*.sqlite-wal
+*.sqlite-shm
+
+# Android build outputs and local secrets
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/*.jks
+android/*.keystore
+

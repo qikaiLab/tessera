@@ -1,0 +1,7 @@
+# Replace sync.example.com with your real domain pointing to your Tencent Cloud server,
+# save as `Caddyfile`, then run:
+#   TRUST_PROXY=true docker compose --profile https up -d
+sync.example.com {
+  encode zstd gzip
+  reverse_proxy tessera-sync:8787
+}

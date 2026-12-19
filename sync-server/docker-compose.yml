@@ -1,0 +1,39 @@
+services:
+  tessera-sync:
+    build: .
+    container_name: tessera-sync
+    restart: unless-stopped
+    # When enabling Caddy HTTPS (--profile https), set BIND_HOST=127.0.0.1 so port 8787
+    # is not exposed publicly and cannot bypass Caddy's X-Forwarded-For headers.
+    ports:
+      - "${BIND_HOST:-0.0.0.0}:${PORT:-8787}:8787"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      DATA_DIR: "/data"
+      TRUST_PROXY: "${TRUST_PROXY:-false}"
+      SESSION_TTL_DAYS: "${SESSION_TTL_DAYS:-90}"
+    volumes:
+      - tessera_data:/data
+
+  # Optional: enable automatic HTTPS if you have a domain pointing to your Tencent Cloud server.
+  # Start with: BIND_HOST=127.0.0.1 TRUST_PROXY=true docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    container_name: tessera-sync-caddy
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - tessera-sync
+
+volumes:
+  tessera_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,22 @@
+{
+  "name": "tessera-sync-server",
+  "version": "1.0.0",
+  "description": "Self-hosted whitelist sync server for Tessera (Windows + Android)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/*.test.mjs",
+    "admin": "node src/cli.js",
+    "invite:create": "node src/cli.js invite create",
+    "invite:list": "node src/cli.js invite list",
+    "invite:revoke": "node src/cli.js invite revoke",
+    "user:list": "node src/cli.js user list",
+    "user:disable": "node src/cli.js user disable",
+    "user:enable": "node src/cli.js user enable",
+    "user:reset-password": "node src/cli.js user reset-password"
+  }
+}
