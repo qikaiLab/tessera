@@ -5,6 +5,7 @@ import { appState, automaticBackup, safePath } from '../appState.js'
 import { findTemporaryFiles, readDirOrEmpty, scanDayDates } from '../dataFiles.js'
 import { isPathInside } from '../security.js'
 import { attempt } from './attempt.js'
+import { scheduleAutoSync } from './syncIpc.js'
 
 const fsp = fs.promises
 
@@ -27,11 +28,13 @@ export function registerFileIpc() {
 
   ipcMain.handle('fs:writeFile', (_, filePath, content) => attempt(async () => {
     await automaticBackup().write(filePath, content)
+    scheduleAutoSync()
     return {}
   }))
 
   ipcMain.handle('fs:deleteFile', (_, filePath) => attempt(async () => {
     await automaticBackup().delete(filePath)
+    scheduleAutoSync()
     return {}
   }))
 
@@ -57,7 +60,9 @@ export function registerFileIpc() {
   ipcMain.handle('fs:recoverTmp', (_, tmpPath) => attempt(async () => {
     const { dataDir, resolved } = assertTemporaryFile(tmpPath)
     // { recovered } — false when the file was incomplete and has been set aside instead.
-    return automaticBackup().recoverTemporary(path.relative(dataDir, resolved))
+    const result = await automaticBackup().recoverTemporary(path.relative(dataDir, resolved))
+    if (result?.recovered) scheduleAutoSync()
+    return result
   }))
 
   ipcMain.handle('fs:discardTmp', (_, tmpPath) => attempt(async () => {

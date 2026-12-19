@@ -5,6 +5,7 @@ import { appState, automaticBackup } from '../appState.js'
 import { openExternalUrl } from '../externalLinks.js'
 import { openLocalPath } from '../localFiles.js'
 import { attempt } from './attempt.js'
+import { scheduleAutoSync } from './syncIpc.js'
 
 // metadata.json (countdowns, analytics charts, favourites), and the shell helpers.
 export function registerMetadataIpc() {
@@ -20,6 +21,7 @@ export function registerMetadataIpc() {
 
   ipcMain.handle('metadata:set', (_, content) => attempt(async () => {
     await automaticBackup().write('metadata.json', content)
+    scheduleAutoSync()
     return {}
   }))
 

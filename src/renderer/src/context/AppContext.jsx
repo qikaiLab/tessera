@@ -21,6 +21,7 @@ export function AppProvider({ children }) {
   const [dataDir, setDataDir] = useState('')
   const [isInitialized, setIsInitialized] = useState(false)
   const [selectedDate, setSelectedDate] = useState(new Date())
+  const [syncRevision, setSyncRevision] = useState(0)
 
   const { toasts, showToast } = useToasts()
   const { confirm, dialog: confirmDialog } = useConfirmDialog()
@@ -54,6 +55,14 @@ export function AppProvider({ children }) {
         const notice = describeDataDirNotice(await window.api.config.takeDataDirNotice())
         if (notice) showToast(notice.message, notice.type, 14000)
         setIsInitialized(true)
+
+        // Opt-in startup sync: zero network activity unless user explicitly signed in.
+        if (window.api?.sync) {
+          const syncStatus = await window.api.sync.getStatus().catch(() => null)
+          if (syncStatus?.isSignedIn && syncStatus.autoSync) {
+            window.api.sync.syncNow().catch(() => {})
+          }
+        }
       } catch (error) {
         console.error('Init error:', error)
         setIsInitialized(true)
@@ -61,6 +70,21 @@ export function AppProvider({ children }) {
     }
     init()
   }, [loadAppearance, loadTypesetting, loadSections, refreshDates, loadMetadata, showToast])
+
+  useEffect(() => {
+    if (!window.api?.sync?.onRemoteApplied) return undefined
+    return window.api.sync.onRemoteApplied(async (summary) => {
+      const areas = new Set(summary?.changedAreas || [])
+      if (areas.has('sections')) await loadSections()
+      if (areas.has('days')) await refreshDates()
+      if (areas.has('metadata')) await loadMetadata()
+      setSyncRevision(prev => prev + 1)
+      const conflicts = summary?.conflictNotes || []
+      if (conflicts.length > 0) {
+        showToast(`云同步发现 ${conflicts.length} 处冲突，另一端内容已保留为「同步冲突副本」便签`, 'info', 7000)
+      }
+    })
+  }, [loadSections, refreshDates, loadMetadata, showToast])
 
   const value = {
     ...appearance,
@@ -74,6 +98,7 @@ export function AppProvider({ children }) {
     dataDir, setDataDir,
     isInitialized,
     selectedDate, setSelectedDate,
+    syncRevision,
     countdowns: metadata.countdowns, saveCountdowns: metadata.saveCountdowns,
     analytics: metadata.analytics, saveAnalytics: metadata.saveAnalytics,
     favorites: metadata.favorites, toggleFavorite: metadata.toggleFavorite,

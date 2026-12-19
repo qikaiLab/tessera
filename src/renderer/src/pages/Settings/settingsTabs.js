@@ -4,7 +4,8 @@ export const SETTINGS_TABS = Object.freeze([
   { id: 'appearance', label: '外观' },
   { id: 'sections', label: '数据版块' },
   { id: 'editor', label: '编辑器' },
-  { id: 'data', label: '数据与备份' }
+  { id: 'data', label: '数据与备份' },
+  { id: 'sync', label: '云同步' }
 ])
 
 const STORAGE_KEY = 'mototrace_settings_tab'

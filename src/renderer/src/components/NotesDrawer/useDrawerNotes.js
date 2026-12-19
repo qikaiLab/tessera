@@ -37,7 +37,7 @@ const orderOf = (list, options) => getDrawerVisibleNotes(list, options).map(note
  * open note changes.
  */
 export function useDrawerNotes({ dateStr, onFocusTitle }) {
-  const { showToast, confirm } = useApp()
+  const { showToast, confirm, syncRevision } = useApp()
   const [notes, setNotes] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [currentNote, setCurrentNote] = useState(null)
@@ -57,6 +57,10 @@ export function useDrawerNotes({ dateStr, onFocusTitle }) {
   const loadSeqRef = useRef(0)
   const onFocusTitleRef = useRef(onFocusTitle)
   onFocusTitleRef.current = onFocusTitle
+  const saveStatusRef = useRef(saveStatus)
+  saveStatusRef.current = saveStatus
+  const selectedIdRef = useRef(selectedId)
+  selectedIdRef.current = selectedId
 
   const focusTitleSoon = useCallback(() => setTimeout(() => onFocusTitleRef.current?.(), TITLE_FOCUS_DELAY_MS), [])
 
@@ -91,6 +95,25 @@ export function useDrawerNotes({ dateStr, onFocusTitle }) {
   useEffect(() => {
     loadNotes()
   }, [loadNotes])
+
+  useEffect(() => {
+    if (!syncRevision) return
+    const isBusy = () => (
+      saveStatusRef.current === NOTE_SAVE.UNSAVED ||
+      saveStatusRef.current === NOTE_SAVE.SAVING ||
+      saveStatusRef.current === NOTE_SAVE.FAILED
+    )
+    if (isBusy()) return
+    loadNotesFromDisk({
+      onIndexCorrupt: () => showToast('便签索引已损坏，正在根据便签文件重新建立', 'error')
+    }).then((loaded) => {
+      if (isBusy()) return
+      setNotes(loaded)
+      const current = selectedIdRef.current ? loaded.find(note => note.id === selectedIdRef.current) : null
+      setCurrentNote(current || null)
+      if (selectedIdRef.current && !current) setSelectedId(null)
+    }).catch(() => {})
+  }, [syncRevision, showToast])
 
   const sortedFilteredNotes = useMemo(
     () => getDrawerVisibleNotes(notes, { mode, dateStr: viewDateStr, query, selectedId }),

@@ -30,7 +30,7 @@ const NOTES_FONT_SIZE_KEY = 'mototrace_notes_font_size'
  * after a delete.
  */
 export function useNotesStore({ showArchived, onSelectionReset, onFocusTitle }) {
-  const { showToast, confirm } = useApp()
+  const { showToast, confirm, syncRevision } = useApp()
   const [notes, setNotes] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [currentNote, setCurrentNote] = useState(null)
@@ -67,6 +67,34 @@ export function useNotesStore({ showArchived, onSelectionReset, onFocusTitle }) 
   useEffect(() => {
     loadNotes()
   }, [loadNotes])
+
+  const selectedIdRef = useRef(selectedId)
+  selectedIdRef.current = selectedId
+  const saveStatusRef = useRef(saveStatus)
+  saveStatusRef.current = saveStatus
+
+  useEffect(() => {
+    if (!syncRevision) return
+    const isBusy = () => (
+      saveStatusRef.current === NOTE_SAVE.UNSAVED ||
+      saveStatusRef.current === NOTE_SAVE.SAVING ||
+      saveStatusRef.current === NOTE_SAVE.FAILED
+    )
+    if (isBusy()) return
+    loadNotesFromDisk({
+      onIndexCorrupt: () => showToast('便签索引已损坏，正在根据便签文件重新建立', 'error')
+    }).then((loaded) => {
+      if (isBusy()) return
+      setNotes(loaded)
+      const current = loaded.find(note => note.id === selectedIdRef.current)
+      if (current) {
+        setCurrentNote(current)
+        setCharCount(countNoteChars(current.content))
+      } else {
+        open(loaded.find(note => !note.archived) || loaded[0] || null)
+      }
+    }).catch(() => {})
+  }, [syncRevision, open, showToast])
 
   const selectNote = useCallback(async (note) => {
     await operationsRef.current.wait()

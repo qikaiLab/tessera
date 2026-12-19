@@ -9,6 +9,7 @@ import { isAppNavigationUrl, openExternalQuietly } from './externalLinks.js'
 import { isBlockedShortcut, isFullScreenShortcut } from './shortcuts.js'
 import { resolveWindowBackground } from './windowBackground.js'
 import { fitWindowToWorkArea, parseWorkAreaOverride } from './windowBounds.js'
+import { refreshSyncPolling, triggerFocusSync } from './ipc/syncIpc.js'
 
 // How long the renderer has to confirm that pending edits were saved before the user is told
 // the close was cancelled.
@@ -209,6 +210,10 @@ export async function createWindow({ runtimeOverrides }) {
   blockReloadShortcuts(window)
   reportWindowState(window)
   guardClose(window)
+  window.on('focus', () => {
+    triggerFocusSync()
+  })
+  refreshSyncPolling()
   window.on('closed', () => {
     appState.mainWindow = null
   })

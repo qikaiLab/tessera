@@ -6,6 +6,7 @@ import { backupFileName, collectJsonFiles, ensureDir, listBackups, writeBackupZi
 import { pathGrants } from '../pathGrants.js'
 import { isPathInside } from '../security.js'
 import { attempt } from './attempt.js'
+import { scheduleAutoSync } from './syncIpc.js'
 
 const fsp = fs.promises
 
@@ -34,7 +35,11 @@ export function registerBackupIpc() {
   ipcMain.handle('backup:automaticRead', (_, id) => attempt(async () => ({
     data: await automaticBackup().read(id)
   })))
-  ipcMain.handle('backup:automaticRestore', (_, id) => attempt(async () => automaticBackup().restore(id)))
+  ipcMain.handle('backup:automaticRestore', (_, id) => attempt(async () => {
+    const result = await automaticBackup().restore(id)
+    scheduleAutoSync()
+    return result
+  }))
 
   // The files to zip, and where the backup is to be written.
   ipcMain.handle('backup:create', () => attempt(async () => {

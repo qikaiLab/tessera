@@ -28,7 +28,7 @@ const SKELETON_DELAY_MS = 180
  */
 export function useDayRecords({ dateStr, sections }) {
   const {
-    readDayData, readDayDataStrict, writeDayData, datesWithData, registerPendingFlush, unregisterPendingFlush, showToast
+    readDayData, readDayDataStrict, writeDayData, datesWithData, registerPendingFlush, unregisterPendingFlush, showToast, syncRevision
   } = useApp()
 
   const [data, setData] = useState({})
@@ -59,6 +59,12 @@ export function useDayRecords({ dateStr, sections }) {
   datesWithDataRef.current = datesWithData
   const dateStrRef = useRef(dateStr)
   dateStrRef.current = dateStr
+
+  useEffect(() => {
+    if (!syncRevision) return
+    if (pendingDataRef.current || saveTimerRef.current) return
+    setReloadTick(prev => prev + 1)
+  }, [syncRevision])
 
   // Writes one day's data and notes that newer content of that day exists.
   const writeDay = useCallback(async (date, value) => {
@@ -136,6 +142,9 @@ export function useDayRecords({ dateStr, sections }) {
     readDay()
       .then(({ loaded, restored }) => {
         if (loadSeqRef.current !== seq) return
+        // If user started editing this same date while an async reload was in flight, never clobber
+        // their unsaved edits.
+        if (loadedDateRef.current === dateStr && (pendingDataRef.current || saveTimerRef.current)) return
         dataRef.current = loaded
         loadedDateRef.current = dateStr
         setData(loaded)

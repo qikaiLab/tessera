@@ -8,6 +8,7 @@ import DeleteSectionDialog from './DeleteSectionDialog'
 import DisplayCard from './DisplayCard'
 import EditorCard from './EditorCard'
 import SectionsCard from './SectionsCard'
+import SyncCard from './SyncCard'
 import { SETTINGS_TABS, useSettingsTab } from './settingsTabs'
 import { useSectionDeletion } from './useSectionDeletion'
 import './Settings.css'
@@ -48,6 +49,7 @@ export default function Settings() {
           <SectionsCard hidden={activeTab !== 'sections'} onRequestDelete={deletion.requestDelete} />
           <EditorCard hidden={activeTab !== 'editor'} />
           <DataCards hidden={activeTab !== 'data'} onOpenHistory={() => setHistoryOpen(true)} />
+          <SyncCard hidden={activeTab !== 'sync'} />
         </div>
       </div>
 

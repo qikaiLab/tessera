@@ -101,6 +101,26 @@ const api = {
     },
     confirmClose: () => ipcRenderer.invoke('app:confirmClose'),
     cancelClose: () => ipcRenderer.invoke('app:cancelClose')
+  },
+  // Cloud Sync (strictly opt-in; zero network activity until signed in)
+  sync: {
+    getStatus: () => ipcRenderer.invoke('sync:getStatus'),
+    testConnection: (serverUrl) => ipcRenderer.invoke('sync:testConnection', serverUrl),
+    register: (payload) => ipcRenderer.invoke('sync:register', payload),
+    login: (payload) => ipcRenderer.invoke('sync:login', payload),
+    logout: () => ipcRenderer.invoke('sync:logout'),
+    setAutoSync: (enabled) => ipcRenderer.invoke('sync:setAutoSync', enabled),
+    syncNow: () => ipcRenderer.invoke('sync:syncNow'),
+    onStatusChange: (cb) => {
+      const handler = (_, status) => cb(status)
+      ipcRenderer.on('sync:status-change', handler)
+      return () => ipcRenderer.removeListener('sync:status-change', handler)
+    },
+    onRemoteApplied: (cb) => {
+      const handler = (_, summary) => cb(summary)
+      ipcRenderer.on('sync:remote-applied', handler)
+      return () => ipcRenderer.removeListener('sync:remote-applied', handler)
+    }
   }
 }
 
