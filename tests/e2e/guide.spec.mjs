@@ -8,7 +8,7 @@ async function openApp(sandbox) {
   return launched
 }
 
-const TOPICS = ['快速开始', '记录页', '写作与 Markdown', '表格', '便签', '时间线与日历', '数据分析', '设置与数据', '快捷键速查', '常见问题']
+const TOPICS = ['快速开始', '记录页', '写作与 Markdown', '表格', '便签', '时间线与日历', '数据分析', '设置与数据', '快捷键速查', '多端云同步', '常见问题']
 
 test('the guide lists every topic and switches between them', async ({ sandbox }) => {
   const { app, window, problems } = await openApp(sandbox)
