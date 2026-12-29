@@ -30,7 +30,7 @@
   },
   "overrides": {
     "brace-expansion": "$brace-expansion",
-    "tar": "^8.0.5"
+    "tar": "^8.2.3"
   },
   "devDependencies": {
     "@dnd-kit/core": "^6.3.1",
